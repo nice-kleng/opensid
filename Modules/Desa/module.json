@@ -1,0 +1,11 @@
+{
+    "name": "Desa",
+    "alias": "desa",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Desa\\Providers\\DesaServiceProvider"
+    ],
+    "files": []
+}

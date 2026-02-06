@@ -34,17 +34,8 @@
             </div>
         </div>
         <ul class="nav flex-column pt-3 pt-md-0">
-            <li class="nav-item">
-                <a href="{{ asset('back') }}/index.html" class="nav-link d-flex align-items-center">
-                    <span class="sidebar-icon">
-                        <img src="{{ asset('back') }}/assets/img/brand/light.svg" height="20" width="20"
-                            alt="Volt Logo">
-                    </span>
-                    <span class="mt-1 ms-1 sidebar-text">Volt Overview</span>
-                </a>
-            </li>
-            <li class="nav-item ">
-                <a href="{{ asset('back') }}/pages/dashboard/dashboard.html" class="nav-link">
+            <li class="nav-item {{ Route::is('dashboard') ? 'active' : '' }}">
+                <a href="{{ route('dashboard') }}" class="nav-link">
                     <span class="sidebar-icon">
                         <svg class="icon icon-xs me-2" fill="currentColor" viewBox="0 0 20 20"
                             xmlns="http://www.w3.org/2000/svg">
@@ -55,6 +46,69 @@
                     <span class="sidebar-text">Dashboard</span>
                 </a>
             </li>
+
+            @inject('sidebar', 'App\Core\UI\Sidebar\SidebarService')
+            @php $currentTenantParams = ['tenant' => app('tenant')->kode_desa]; @endphp
+
+            @foreach ($sidebar->getGroups() as $group)
+                <li role="separator" class="dropdown-divider mt-4 mb-3 border-gray-700"></li>
+                <li class="nav-item mb-2 ms-3 text-uppercase text-xs font-weight-bold text-gray-400">
+                    {{ $group['title'] }}
+                </li>
+
+                @foreach ($group['items'] as $item)
+                    @if (empty($item->children))
+                        <li class="nav-item {{ $item->isActive ? 'active' : '' }}">
+                            <a href="{{ $item->route ? route($item->route, $currentTenantParams) : '#' }}"
+                                class="nav-link">
+                                <span class="sidebar-icon">
+                                    <span class="sidebar-icon">
+                                        <i class="fas fa-{{ $item->icon }} fa-fw me-2"></i>
+                                    </span>
+                                </span>
+                                <span class="sidebar-text">{{ $item->title }}</span>
+                            </a>
+                        </li>
+                    @else
+                        <li class="nav-item">
+                            <span
+                                class="nav-link {{ $item->isActive ? '' : 'collapsed' }} d-flex justify-content-between align-items-center"
+                                data-bs-toggle="collapse" data-bs-target="#submenu-{{ $item->id }}">
+                                <span>
+                                    <span class="sidebar-icon">
+                                        <span class="sidebar-icon">
+                                            <i class="fas fa-{{ $item->icon }} fa-fw me-2"></i>
+                                        </span>
+                                    </span>
+                                    <span class="sidebar-text">{{ $item->title }}</span>
+                                </span>
+                                <span class="link-arrow">
+                                    <svg class="icon icon-sm" fill="currentColor" viewBox="0 0 20 20"
+                                        xmlns="http://www.w3.org/2000/svg">
+                                        <path fill-rule="evenodd"
+                                            d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                                            clip-rule="evenodd"></path>
+                                    </svg>
+                                </span>
+                            </span>
+                            <div class="multi-level collapse {{ $item->isActive ? 'show' : '' }}" role="list"
+                                id="submenu-{{ $item->id }}"
+                                aria-expanded="{{ $item->isActive ? 'true' : 'false' }}">
+                                <ul class="flex-column nav">
+                                    @foreach ($item->children as $child)
+                                        <li class="nav-item {{ $child->isActive ? 'active' : '' }}">
+                                            <a class="nav-link"
+                                                href="{{ $child->route ? route($child->route, $currentTenantParams) : '#' }}">
+                                                <span class="sidebar-text">{{ $child->title }}</span>
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </li>
+                    @endif
+                @endforeach
+            @endforeach
         </ul>
     </div>
 </nav>

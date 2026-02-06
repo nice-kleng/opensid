@@ -11,7 +11,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(\App\Core\UI\Sidebar\SidebarService::class, function ($app) {
+            return new \App\Core\UI\Sidebar\SidebarService;
+        });
     }
 
     /**
